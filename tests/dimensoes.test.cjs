@@ -64,3 +64,11 @@ test('fallback cru: "x" vira "×" só entre medidas, nunca dentro de "Baixo"', (
   assert.equal(formatarDimensoesCruas('Baixo200 e 12x34CM'), 'Baixo200 e 12 × 34cm')
   assert.ok(formatarDimensoesCruas('Baixo200-algo').includes('Baixo'))
 })
+
+test('BOM: faixa de 2 valores mantém o hífen (Mesa Foz: Prof100-L180-200xA76xP100CM)', () => {
+  const t = parseAll('Prof90-L135-220xA76xP90CM | Prof100-L180-200xA76xP100CM | Prof110-L180-260xA76xP110CM')
+  assert.deepEqual(cells(t).map(r => [r.size, r.Largura]), [['Prof90', '135-220'], ['Prof100', '180-200'], ['Prof110', '180-260']])
+  const solo = parseAll('L180-200xA76xP100CM')
+  assert.equal(cells(solo)[0].Largura, '180-200')
+  assert.ok(!cells(solo)[0].Largura.includes(' '))
+})

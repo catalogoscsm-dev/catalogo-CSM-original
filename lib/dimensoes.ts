@@ -14,7 +14,9 @@ const POSITIONAL = ['L', 'P', 'H']
 
 function parseFormatA(raw: string): Row | null {
   const sizeM = raw.match(/^([A-Z0-9]+)-(.+)$/i)
-  const hasSizeLetter = sizeM ? /[A-Za-z]/.test(sizeM[1]) : false
+  // "L180-200xA76…": letra de medida (L/P/A/H/C/Ø) + número + hífen + número é FAIXA da medida, não rótulo de tamanho
+  const ehFaixa = sizeM ? /^[LPAHCØ]\d+(?:[.,]\d+)?$/i.test(sizeM[1]) && /^\d+(?:[.,]\d+)?(?:[Xx×]|CM|$)/i.test(sizeM[2]) : false
+  const hasSizeLetter = sizeM && !ehFaixa ? /[A-Za-z]/.test(sizeM[1]) : false
   const size  = hasSizeLetter ? sizeM![1] : null
   const body  = hasSizeLetter ? sizeM![2] : raw
   // Medidas rotuladas COLADAS, sem "x" entre elas (ex.: L200A90P45CM) → separa antes de cada letra+número
