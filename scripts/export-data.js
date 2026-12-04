@@ -8,10 +8,16 @@ const sharp    = require('sharp')
 
 const db = new Database(path.join(__dirname, '../database/catalogo.db'), { readonly: true })
 
+// ── Produto oculto ──────────────────────────────────────────────────────────
+// produtos.oculto = 1 marca linhas lixo (ex.: OCR) que não devem sair do banco para
+// lugar nenhum, mas que preferimos ocultar em vez de apagar (reversível: oculto = 0).
+// TODO exportação para a terceirizada (exportar-para-cliente.js e afins): usar o
+// MESMO filtro  WHERE COALESCE(p.oculto,0)=0  ao ler produtos.
 const produtos = db.prepare(`
   SELECT p.id, p.nome, p.descricao, p.material, p.dimensoes, p.acabamento,
          p.cores, p.texto_livre, p.imagens, p.categoria, p.criado_em
   FROM produtos p
+  WHERE COALESCE(p.oculto,0)=0
   ORDER BY p.id
 `).all().map(r => ({ ...r, imagens: JSON.parse(r.imagens || '[]'), categoria: r.categoria ?? null }))
 
